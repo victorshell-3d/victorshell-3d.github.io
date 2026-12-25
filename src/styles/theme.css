@@ -1,0 +1,294 @@
+/* ==========================================================================
+   VictorShell Centralized Theme Token System
+   Single CSS variable foundation for Light and Dark modes.
+   Controlled via `data-theme="light" | "dark"` on `<html>`.
+   ========================================================================== */
+
+:root {
+  /* Typography Families */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-title: var(--font-display);
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: clamp(2.25rem, 4vw, 3rem);
+  --text-display: clamp(2.5rem, 6vw, 4.25rem);
+
+  /* Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Spacing & Layout Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --container-max: 1280px;
+  --section-pad-x: clamp(1rem, 5vw, 4.5rem);
+  --section-pad-y: clamp(2.75rem, 6vw, 5rem);
+  --card-pad: clamp(1.25rem, 2.5vw, 1.75rem);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Dark Theme (Default)
+   ========================================================================== */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Backgrounds & Surfaces */
+  --bg-color: #050507;
+  --bg-elevated: #0C0E14;
+  --bg-subtle: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-active: rgba(255, 255, 255, 0.10);
+  --surface-code: #080A0F;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-bg-strong: rgba(12, 14, 20, 0.84);
+  --nav-bg: rgba(12, 14, 20, 0.72);
+  --modal-bg: rgba(5, 5, 7, 0.85);
+  --mobile-menu-bg: rgba(5, 5, 7, 0.96);
+
+  /* Text Hierarchy */
+  --text-main: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-subtle: #64748B;
+  --text-on-accent: #FFFFFF;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* Primary & Secondary Accents (Indigo, Purple, Teal, Pink, Cyan, Blue) */
+  --accent-1: #6366F1;
+  --accent-1-hover: #818CF8;
+  --accent-2: #C084FC;
+  --accent-3: #14B8A6;
+  --accent-indigo: #6366F1;
+  --accent-purple: #8B5CF6;
+  --accent-teal: #14B8A6;
+  --accent-pink: #EC4899;
+  --accent-cyan: #00F2FE;
+  --accent-blue: #3B82F6;
+  --accent-glow: rgba(99, 102, 241, 0.40);
+  --accent-bg-subtle: rgba(99, 102, 241, 0.14);
+
+  /* Buttons */
+  --btn-primary-bg: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-shadow: 0 4px 18px rgba(99, 102, 241, 0.38);
+  --btn-primary-shadow-hover: 0 8px 26px rgba(99, 102, 241, 0.55);
+  --btn-secondary-bg: rgba(255, 255, 255, 0.04);
+  --btn-secondary-bg-hover: rgba(255, 255, 255, 0.09);
+  --btn-secondary-border: var(--glass-border);
+  --btn-secondary-text: var(--text-main);
+  --btn-ghost-text: var(--text-muted);
+  --btn-ghost-bg-hover: rgba(255, 255, 255, 0.06);
+
+  /* Cards */
+  --card-bg: rgba(12, 14, 20, 0.72);
+  --card-bg-elevated: #0C0E14;
+  --card-border: var(--glass-border);
+  --card-shadow: var(--shadow-inset), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(99, 102, 241, 0.18);
+  --card-featured-bg: rgba(99, 102, 241, 0.08);
+  --card-featured-border: var(--accent-1);
+
+  /* Inputs */
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-bg-focus: rgba(255, 255, 255, 0.06);
+  --input-border: var(--glass-border);
+  --input-border-focus: var(--accent-1);
+  --input-text: var(--text-main);
+  --input-placeholder: #64748B;
+  --input-focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.22);
+  --select-option-bg: #0C0E14;
+  --select-option-text: #F8FAFC;
+
+  /* Semantic Status Colors */
+  --status-success: #10B981;
+  --status-success-text: #34D399;
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-border: rgba(16, 185, 129, 0.35);
+  --status-warning: #F59E0B;
+  --status-warning-text: #FBBF24;
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
+  --status-warning-border: rgba(245, 158, 11, 0.35);
+  --status-error: #EF4444;
+  --status-error-text: #F87171;
+  --status-error-bg: rgba(239, 68, 68, 0.12);
+  --status-error-border: rgba(239, 68, 68, 0.35);
+  --status-info: #3B82F6;
+  --status-info-text: #60A5FA;
+  --status-info-bg: rgba(59, 130, 246, 0.12);
+  --status-info-border: rgba(59, 130, 246, 0.35);
+
+  /* Compatibility Aliases for Existing Components & Stylesheets */
+  --bg-main: var(--bg-color);
+  --bg-secondary: var(--bg-elevated);
+  --text-primary: var(--text-main);
+  --border-color: var(--glass-border);
+  --brand-primary: var(--accent-1);
+  --color-primary: var(--accent-1);
+  --primary: var(--accent-cyan);
+  --secondary: var(--accent-2);
+
+  --dash-bg: var(--bg-color);
+  --dash-panel: var(--card-bg);
+  --dash-border: var(--border-subtle);
+  --dash-text: var(--text-main);
+  --dash-muted: var(--text-muted);
+  --dash-primary: var(--accent-pink);
+  --dash-primary-glow: rgba(236, 72, 153, 0.4);
+  --dash-accent: var(--accent-purple);
+}
+
+/* ==========================================================================
+   Light Theme
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Backgrounds & Surfaces */
+  --bg-color: #F8FAFC;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: rgba(15, 23, 42, 0.03);
+  --surface-hover: rgba(15, 23, 42, 0.05);
+  --surface-active: rgba(15, 23, 42, 0.09);
+  --surface-code: #F1F5F9;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.94);
+  --nav-bg: rgba(255, 255, 255, 0.80);
+  --modal-bg: rgba(248, 250, 252, 0.84);
+  --mobile-menu-bg: rgba(248, 250, 252, 0.97);
+
+  /* Text Hierarchy */
+  --text-main: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748B;
+  --text-on-accent: #FFFFFF;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --glass-border: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px -10px rgba(15, 23, 42, 0.14);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Accessible Light-Mode Accents */
+  --accent-1: #4F46E5;
+  --accent-1-hover: #4338CA;
+  --accent-2: #9333EA;
+  --accent-3: #0F766E;
+  --accent-indigo: #4F46E5;
+  --accent-purple: #7C3AED;
+  --accent-teal: #0F766E;
+  --accent-pink: #DB2777;
+  --accent-cyan: #0E7490;
+  --accent-blue: #2563EB;
+  --accent-glow: rgba(79, 70, 229, 0.22);
+  --accent-bg-subtle: rgba(79, 70, 229, 0.09);
+
+  /* Buttons */
+  --btn-primary-bg: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  --btn-primary-shadow-hover: 0 8px 22px rgba(79, 70, 229, 0.38);
+  --btn-secondary-bg: rgba(255, 255, 255, 0.85);
+  --btn-secondary-bg-hover: #FFFFFF;
+  --btn-secondary-border: var(--glass-border);
+  --btn-secondary-text: var(--text-main);
+  --btn-ghost-text: var(--text-muted);
+  --btn-ghost-bg-hover: rgba(15, 23, 42, 0.05);
+
+  /* Cards */
+  --card-bg: rgba(255, 255, 255, 0.84);
+  --card-bg-elevated: #FFFFFF;
+  --card-border: var(--glass-border);
+  --card-shadow: var(--shadow-inset), var(--shadow-md);
+  --card-shadow-hover: var(--shadow-inset), 0 16px 36px -6px rgba(79, 70, 229, 0.14);
+  --card-featured-bg: rgba(79, 70, 229, 0.06);
+  --card-featured-border: var(--accent-1);
+
+  /* Inputs */
+  --input-bg: #FFFFFF;
+  --input-bg-focus: #FFFFFF;
+  --input-border: rgba(15, 23, 42, 0.16);
+  --input-border-focus: var(--accent-1);
+  --input-text: var(--text-main);
+  --input-placeholder: #94A3B8;
+  --input-focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.16);
+  --select-option-bg: #FFFFFF;
+  --select-option-text: #0F172A;
+
+  /* Semantic Status Colors */
+  --status-success: #059669;
+  --status-success-text: #047857;
+  --status-success-bg: rgba(5, 150, 105, 0.10);
+  --status-success-border: rgba(5, 150, 105, 0.30);
+  --status-warning: #D97706;
+  --status-warning-text: #B45309;
+  --status-warning-bg: rgba(217, 119, 6, 0.10);
+  --status-warning-border: rgba(217, 119, 6, 0.30);
+  --status-error: #DC2626;
+  --status-error-text: #B91C1C;
+  --status-error-bg: rgba(220, 38, 38, 0.10);
+  --status-error-border: rgba(220, 38, 38, 0.30);
+  --status-info: #2563EB;
+  --status-info-text: #1D4ED8;
+  --status-info-bg: rgba(37, 99, 235, 0.10);
+  --status-info-border: rgba(37, 99, 235, 0.30);
+
+  /* Compatibility Aliases for Existing Components & Stylesheets */
+  --bg-main: var(--bg-color);
+  --bg-secondary: var(--bg-elevated);
+  --text-primary: var(--text-main);
+  --border-color: var(--glass-border);
+  --brand-primary: var(--accent-1);
+  --color-primary: var(--accent-1);
+  --primary: var(--accent-cyan);
+  --secondary: var(--accent-2);
+
+  --dash-bg: var(--bg-color);
+  --dash-panel: var(--card-bg);
+  --dash-border: var(--border-subtle);
+  --dash-text: var(--text-main);
+  --dash-muted: var(--text-muted);
+  --dash-primary: var(--accent-pink);
+  --dash-primary-glow: rgba(219, 39, 119, 0.25);
+  --dash-accent: var(--accent-purple);
+}

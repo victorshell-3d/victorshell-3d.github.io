@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VictorShell Studio | Futuristic Interactive 3D Web Experiences</title>
+  <meta name="description"
+    content="VictorShell Studio crafts premium, high-performance 3D web applications, customizable 3D product configurators, and immersive virtual experiences to accelerate your business growth." />
+  <meta name="keywords"
+    content="3D web development, 3D product configurator, WebGL, virtual tours, augmented reality, VictorShell, interactive 3D, digital agency, enterprise software" />
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://victorshell.com/" />
+  <meta property="og:title" content="VictorShell Studio | Futuristic Interactive 3D Web Experiences" />
+  <meta property="og:description"
+    content="VictorShell Studio crafts premium, high-performance 3D web applications and customizable 3D product configurators to accelerate your business growth." />
+  <meta property="og:image" content="https://victorshell.com/assets/logo.png" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://victorshell.com/" />
+  <meta property="twitter:title" content="VictorShell Studio | Futuristic Interactive 3D Web Experiences" />
+  <meta property="twitter:description"
+    content="VictorShell Studio crafts premium, high-performance 3D web applications and customizable 3D product configurators to accelerate your business growth." />
+  <meta property="twitter:image" content="https://victorshell.com/assets/logo.png" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2ELZ6XKZ5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-R2ELZ6XKZ5');
+  </script>
+
+  <!-- Theme pre-initialization to prevent flash of wrong theme -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <!-- Trikomi SDK License Token -->
+  <script>
+    window.trikomi_config = {
+      apiKey: 'vk_live_5ebtdzpw7zradamp',
+      fallbackJwt: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJraWQiOiJ2a19saXZlXzVlYnRkenB3N3pyYWRhbXAiLCJkIjpbInZpY3RvcnNoZWxsLmNvbSIsImxvY2FsaG9zdCIsIjEyNy4wLjAuMSJdLCJwbHVnaW5zIjpbIjNEIFZpZXdlciIsIkpld2VscnkgQ29uZmlndXJhdG9yIiwiU3BvcnRzd2VhciBDb25maWd1cmF0b3IiLCJCb3ggUGFja2FnaW5nIENvbmZpZ3VyYXRvciIsIkZhY2UgTW90aW9uIENhcHR1cmUiLCJFeWV3ZWFyIFZpcnR1YWwgVHJ5LU9uIiwiMzYwXHUwMGIwIFZpcnR1YWwgVG91ciIsIlZpcnR1YWwgM0QgRXhoaWJpdGlvbiJdLCJmZWF0dXJlcyI6WyJWU1QwMDIiLCJWU1QwMDMiLCJWU1QwMDUiLCJWU1QwMDYiLCJWU1QwMDgiLCJWU1QxMDMiLCJWU1QxMDciLCJWU1Q0MDYiLCJWU1Q5MDEiLCJWU1QwMDEiLCJWU1QwMDQiLCJWU1QyMDEiLCJWU1QxMDQiLCJWU1QxMDYiLCJWU1QyMDIiLCJWU1QyMDMiLCJWU1QyMDQiLCJWU1QzMDEiLCJWU1QzMDIiLCJWU1QzMDMiLCJWU1QzMDQiLCJWU1QzMDUiLCJWU1QzMDYiLCJWU1Q0MDEiLCJWU1Q0MDIiLCJWU1Q0MDMiLCJWU1Q0MDQiLCJWU1Q0MDUiLCJWU1Q1MDEiLCJWU1Q1MDIiLCJWU1Q1MDMiLCJWU1Q1MDgiLCJWU1Q1MTIiLCJWU1QyMDUiLCJWU1QyMDYiXSwiZSI6MjEwNjcwMjk3ODAwMCwidSI6MSwiYiI6ZmFsc2V9.-7QG9Lmb-P7Y3kZdYD35DYUXKXb9qwxZumujbkfIhbLeUBPfp35-XLLz2y5pe_McUtkiVqlmKa46X78OBvHRPA'
+    };
+  </script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
