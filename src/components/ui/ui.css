@@ -778,6 +778,16 @@
   padding: clamp(7rem, 11vh, 8.5rem) 0 var(--space-16);
 }
 
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-init-badge {
+  transform: translateX(19%);
+}
+
 @media (max-width: 992px) {
   .hero-actions .cta-button {
     white-space: normal;
@@ -786,15 +796,37 @@
   }
 
   .hero-section {
-    min-height: 100svh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: auto;
     height: auto;
-    padding: clamp(7.25rem, 12vh, 8.25rem) 0 var(--space-12);
+    padding: 6.25rem 0 var(--space-10);
+    gap: 1.5rem;
+  }
+
+  .hero-stage {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(320px, 52svh, 460px);
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  .hero-init-badge {
+    transform: none;
   }
 }
 
 @media (max-width: 480px) {
   .hero-section {
-    padding: 7.25rem 0 var(--space-10);
+    padding: 6rem 0 var(--space-8);
+    gap: 1.25rem;
+  }
+
+  .hero-stage {
+    height: clamp(280px, 46svh, 380px);
   }
 }
 .hero-renderer {

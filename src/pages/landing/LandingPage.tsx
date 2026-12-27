@@ -99,62 +99,17 @@ export const LandingPage = () => {
 
 
 
-    // Scroll Animations (Intersection Observer for fade-in sections)
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.15
-    };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
-
-    document.querySelectorAll('.fade-in-section').forEach(section => {
-      observer.observe(section);
+    // Render all stat counters immediately with final values (no scroll-gated hiding or rAF loop)
+    document.querySelectorAll('.counter').forEach(counter => {
+      const target = +(counter.getAttribute('data-target') || 0);
+      const isFloat = target % 1 !== 0;
+      counter.innerText = isFloat ? target.toFixed(2) : String(target);
     });
-
-    // Stats Counter Animation
-    let statsAnimated = false;
-    const statsSection = document.querySelector('.stats');
-    let statsObserver;
-    if (statsSection) {
-      statsObserver = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && !statsAnimated) {
-          statsAnimated = true;
-          document.querySelectorAll('.counter').forEach(counter => {
-            const target = +counter.getAttribute('data-target');
-            const isFloat = target % 1 !== 0;
-            const duration = 2000;
-            const step = target / (duration / 16);
-
-            let current = 0;
-            const updateCounter = () => {
-              current += step;
-              if (current < target) {
-                counter.innerText = isFloat ? current.toFixed(2) : Math.ceil(current);
-                requestAnimationFrame(updateCounter);
-              } else {
-                counter.innerText = isFloat ? target.toFixed(2) : target;
-              }
-            };
-            updateCounter();
-          });
-        }
-      }, { threshold: 0.5 });
-      statsObserver.observe(statsSection);
-    }
 
     return () => {
       cardListeners.forEach(({ card, listener }) => {
         card.removeEventListener('mousemove', listener);
       });
-      observer.disconnect();
-      if (statsObserver) statsObserver.disconnect();
     };
   }, []);
 
@@ -182,7 +137,7 @@ export const LandingPage = () => {
           <Hero />
         </ErrorBoundary>
 
-        <section className="stats fade-in-section">
+        <section className="stats">
           <div className="stat-item">
             <h3 className="counter" data-target="6">0</h3><span>+</span>
             <p>XR Configurators</p>
@@ -197,7 +152,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section id="services" className="services fade-in-section">
+        <section id="services" className="services">
           <h2>Why VictorShell?</h2>
           <div className="services-grid">
             <div className="service-card glass-card">
@@ -218,7 +173,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section id="work" className="work fade-in-section">
+        <section id="work" className="work">
           <h2>Featured Work</h2>
           <p className="section-desc">Explore live interactive 3D experiences.</p>
           <div className="portfolio-grid">
@@ -267,7 +222,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section id="pricing" className="pricing fade-in-section">
+        <section id="pricing" className="pricing">
           <h2>Start With a Free Pilot</h2>
           <p className="section-desc">Try the full 3D suite free for 1 month, then tailor a plan to your store.</p>
           <div style={{ maxWidth: '680px', margin: '2rem auto 0', padding: '0 1rem' }}>
@@ -283,7 +238,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section id="faq" className="faq fade-in-section">
+        <section id="faq" className="faq">
           <h2>Frequently Asked Questions</h2>
           <div className="faq-container">
 
@@ -330,7 +285,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section className="marquee-section fade-in-section">
+        <section className="marquee-section">
           <div className="marquee-content">
             <span className="marquee-item">E-COMMERCE</span>
             <span className="marquee-item">FASHION & APPAREL</span>

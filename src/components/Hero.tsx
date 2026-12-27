@@ -230,7 +230,8 @@ export const Hero = () => {
 
     // Exact Jewel Builder renderer & camera config
     if (viewer.renderer) {
-      viewer.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const maxDpr = window.innerWidth <= 992 ? 1 : 2;
+      viewer.renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
       viewer.renderer.toneMapping = CoreTHREE.ACESFilmicToneMapping;
       viewer.renderer.toneMappingExposure = 1.15;
     }
@@ -250,12 +251,12 @@ export const Hero = () => {
       const width = viewer.renderer.domElement.clientWidth || window.innerWidth;
       const height = viewer.renderer.domElement.clientHeight || window.innerHeight;
 
-      // Adjust camera focus target based on aspect ratio
-      if (width > height) {
-        // Landscape: Use camera viewport offset to push the ring right, keeping orbit target centered with margin from the right-edge dock
+      // Adjust camera focus target based on viewport layout (only offset right on desktop side-by-side layout)
+      if (window.innerWidth > 992 && width > height) {
+        // Landscape desktop: Use camera viewport offset to push the ring right, keeping orbit target centered with margin from the right-edge dock
         viewer.camera.setViewOffset(width, height, -width * 0.19, 0, width, height);
       } else {
-        // Portrait: Center the viewport
+        // Stacked mobile/tablet or portrait: Center the viewport
         viewer.camera.clearViewOffset();
       }
 
@@ -311,7 +312,7 @@ export const Hero = () => {
       fallbackTimer: 0 as number,
       compileTimer: 0 as number,
     };
-    const WARMUP_FRAMES = 3;
+    const WARMUP_FRAMES = 1;
     const finishWarmup = () => {
       if (warmupState.done || warmupState.disposed) return;
       warmupState.done = true;
@@ -333,7 +334,7 @@ export const Hero = () => {
       if (cloudRef.current) cloudRef.current.visible = false;
       setIsInitializing(false);
     };
-    warmupState.fallbackTimer = window.setTimeout(finishWarmup, 8000);
+    warmupState.fallbackTimer = window.setTimeout(finishWarmup, 3500);
     setIsInitializing(true);
     const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
 
@@ -368,8 +369,8 @@ export const Hero = () => {
       }
 
       const ud = viewer.scene.userData;
-      const HOLD_HIDDEN = 0.6;
-      const FORM_DUR = 6.5;
+      const HOLD_HIDDEN = 0.1;
+      const FORM_DUR = 2.4;
 
       // Play once (no loop): 0.6s hold -> 6.5s smoke forms ring -> stay solid forever
       dissolveState.elapsed = Math.min(HOLD_HIDDEN + FORM_DUR, dissolveState.elapsed + dt);
@@ -716,7 +717,7 @@ export const Hero = () => {
                 warmupState.compileDone = true;
               }
             });
-        }, 150);
+        }, 16);
       } else {
         warmupState.compileDone = true;
       }
@@ -730,7 +731,7 @@ export const Hero = () => {
     if (controlsPlugin && controlsPlugin.controls) {
       controlsPlugin.controls.enableDamping = true;
       controlsPlugin.controls.dampingFactor = 0.06;
-      controlsPlugin.controls.enableZoom = false;
+      controlsPlugin.controls.enableZoom = true;
       const seatedCenter = new CoreTHREE.Vector3();
       new CoreTHREE.Box3().setFromObject(pivot).getCenter(seatedCenter);
       controlsPlugin.controls.target.set(0, seatedCenter.y, 0);
@@ -768,8 +769,29 @@ export const Hero = () => {
     canvasEl.addEventListener('dragleave', preventDefaults);
     canvasEl.addEventListener('drop', handleDrop);
 
+    // Pause continuous 3D rendering when the hero canvas is scrolled offscreen
+    // so mobile GPU/compositor can rasterize scrolled sections immediately.
+    let isHeroPaused = false;
+    const syncHeroPlayback = () => {
+      if (warmupState.disposed || !warmupState.done) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const offscreen = rect.bottom <= 0 || rect.top >= window.innerHeight;
+      if (offscreen && !isHeroPaused) {
+        isHeroPaused = true;
+        viewer.pause();
+      } else if (!offscreen && isHeroPaused) {
+        isHeroPaused = false;
+        dissolveState.lastTime = performance.now();
+        viewer.play();
+      }
+    };
+    window.addEventListener('scroll', syncHeroPlayback, { passive: true });
+    window.addEventListener('resize', syncHeroPlayback, { passive: true });
+
     return () => {
       warmupState.disposed = true;
+      window.removeEventListener('scroll', syncHeroPlayback);
+      window.removeEventListener('resize', syncHeroPlayback);
       window.clearTimeout(warmupState.fallbackTimer);
       window.clearTimeout(warmupState.compileTimer);
       canvasEl.removeEventListener('dragenter', preventDefaults);
@@ -799,124 +821,94 @@ export const Hero = () => {
 
   return (
     <section className="hero-section" id="home">
-      {/* Background/Full-Width canvas container */}
-      <div
-        ref={canvasRef}
-        id="Renderer"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 1,
-          outline: 'none',
-          cursor: 'grab',
-          pointerEvents: isInitializing ? 'none' : 'auto',
-          touchAction: 'none',
-          opacity: isInitializing ? 0 : 1,
-          transition: 'opacity 0.55s ease',
-        }}
-      />
-
-      {/* Shader Warm-up Overlay */}
-      <div
-        aria-live="polite"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          pointerEvents: 'none',
-          opacity: isInitializing ? 1 : 0,
-          transition: 'opacity 0.45s ease',
-        }}
-      >
-        <style>{`
-          @keyframes heroInitSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-          @keyframes heroInitDot {
-            0%, 20% { opacity: 0.18; transform: translateY(0); }
-            50% { opacity: 1; transform: translateY(-2px); }
-            80%, 100% { opacity: 0.18; transform: translateY(0); }
-          }
-        `}</style>
+      <div className="hero-stage">
+        {/* 3D canvas container */}
         <div
+          ref={canvasRef}
+          id="Renderer"
           style={{
-            display: 'inline-flex',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 1,
+            outline: 'none',
+            cursor: 'grab',
+            pointerEvents: isInitializing ? 'none' : 'auto',
+            touchAction: 'none',
+            opacity: isInitializing ? 0 : 1,
+            transition: 'opacity 0.55s ease',
+          }}
+        />
+
+        {/* Shader Warm-up Overlay */}
+        <div
+          aria-live="polite"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 2,
+            display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            padding: '10px 18px',
-            borderRadius: '999px',
-            border: '1px solid var(--glass-border)',
-            background: 'rgba(12, 11, 18, 0.72)',
-            backdropFilter: 'blur(10px)',
-            color: 'rgba(255, 255, 255, 0.9)',
-            fontSize: '0.82rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            transform: 'translateX(19%)',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            opacity: isInitializing ? 1 : 0,
+            transition: 'opacity 0.45s ease',
           }}
         >
-          <span
-            aria-hidden="true"
+          <style>{`
+            @keyframes heroInitSpin {
+              from { transform: rotate(0deg); }
+              to { transform: rotate(360deg); }
+            }
+            @keyframes heroInitDot {
+              0%, 20% { opacity: 0.18; transform: translateY(0); }
+              50% { opacity: 1; transform: translateY(-2px); }
+              80%, 100% { opacity: 0.18; transform: translateY(0); }
+            }
+          `}</style>
+          <div
+            className="hero-init-badge"
             style={{
-              width: '12px',
-              height: '12px',
-              borderRadius: '50%',
-              border: '2px solid rgba(255, 255, 255, 0.18)',
-              borderTopColor: 'var(--accent-1)',
-              animation: 'heroInitSpin 0.85s linear infinite',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              border: '1px solid var(--glass-border)',
+              background: 'rgba(12, 11, 18, 0.72)',
+              backdropFilter: 'blur(10px)',
+              color: 'rgba(255, 255, 255, 0.9)',
+              fontSize: '0.82rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
             }}
-          />
-          <span style={{ display: 'inline-flex', alignItems: 'baseline' }}>
-            Initializing
-            <span aria-hidden="true" style={{ display: 'inline-flex', gap: '3px', marginLeft: '4px' }}>
-              <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0s' }} />
-              <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0.2s' }} />
-              <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0.4s' }} />
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                border: '2px solid rgba(255, 255, 255, 0.18)',
+                borderTopColor: 'var(--accent-1)',
+                animation: 'heroInitSpin 0.85s linear infinite',
+              }}
+            />
+            <span style={{ display: 'inline-flex', alignItems: 'baseline' }}>
+              Initializing
+              <span aria-hidden="true" style={{ display: 'inline-flex', gap: '3px', marginLeft: '4px' }}>
+                <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0s' }} />
+                <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0.2s' }} />
+                <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--accent-1)', animation: 'heroInitDot 1.2s ease-in-out infinite', animationDelay: '0.4s' }} />
+              </span>
             </span>
-          </span>
-        </div>
-      </div>
-
-      {/* Mobile Scroll Safe Zone (bottom 30%) */}
-      <div className="mobile-scroll-zone" />
-
-      <div className="hero-container">
-        <div className="hero-content">
-          <h1 className="hero-title">
-            Interactive <span className="gradient-text" style={{ background: 'linear-gradient(to right, var(--accent-1), var(--accent-2))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>3D Commerce</span><br /> for Modern Retail.
-          </h1>
-          <p className="hero-desc">
-            Cut returns and boost conversions with real-time 3D &amp; AR right in the browser—no apps or plugins required.
-          </p>
-          <div className="hero-actions">
-            <a href="https://victorshell.com/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" className="cta-button primary large">Launch Live 3D Demo</a>
-            <a href="#pricing" className="cta-button secondary large">Start Free Pilot</a>
-          </div>
-          <div className="hero-integrations">
-            <span className="hero-integrations__label">Works with:</span>
-            <div className="hero-integrations__list">
-              <span>Shopify</span>
-              <span>•</span>
-              <span>WooCommerce</span>
-              <span>•</span>
-              <span>Custom APIs</span>
-            </div>
           </div>
         </div>
 
-        {/* Product preview column spacer for desktop 3D framing */}
-        <div className="hero-visual" aria-hidden="true" />
-      </div>
-
-      {/* Material Color Controls — vertically docked to the right side of the hero product preview */}
-      <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
+        {/* Material Color Controls — vertically docked to the right side of the hero product preview */}
+        <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
         {/* Collapse/Expand Toggle Tab on Left Edge */}
         <button
           type="button"
@@ -968,6 +960,35 @@ export const Hero = () => {
             </label>
           </div>
         </div>
+      </div>
+      </div>
+
+      <div className="hero-container">
+        <div className="hero-content">
+          <h1 className="hero-title">
+            Interactive <span className="gradient-text" style={{ background: 'linear-gradient(to right, var(--accent-1), var(--accent-2))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>3D Commerce</span><br /> for Modern Retail.
+          </h1>
+          <p className="hero-desc">
+            Cut returns and boost conversions with real-time 3D &amp; AR right in the browser—no apps or plugins required.
+          </p>
+          <div className="hero-actions">
+            <a href="https://victorshell.com/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" className="cta-button primary large">Launch Live 3D Demo</a>
+            <a href="#pricing" className="cta-button secondary large">Start Free Pilot</a>
+          </div>
+          <div className="hero-integrations">
+            <span className="hero-integrations__label">Works with:</span>
+            <div className="hero-integrations__list">
+              <span>Shopify</span>
+              <span>•</span>
+              <span>WooCommerce</span>
+              <span>•</span>
+              <span>Custom APIs</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Product preview column spacer for desktop 3D framing */}
+        <div className="hero-visual" aria-hidden="true" />
       </div>
     </section>
   );
