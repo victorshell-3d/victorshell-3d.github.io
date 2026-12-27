@@ -731,7 +731,7 @@ export const Hero = () => {
     if (controlsPlugin && controlsPlugin.controls) {
       controlsPlugin.controls.enableDamping = true;
       controlsPlugin.controls.dampingFactor = 0.06;
-      controlsPlugin.controls.enableZoom = true;
+      controlsPlugin.controls.enableZoom = false;
       const seatedCenter = new CoreTHREE.Vector3();
       new CoreTHREE.Box3().setFromObject(pivot).getCenter(seatedCenter);
       controlsPlugin.controls.target.set(0, seatedCenter.y, 0);
@@ -741,6 +741,26 @@ export const Hero = () => {
       viewer.camera.position.copy(seatedCenter).addScaledVector(dir, dist);
       viewer.camera.lookAt(0, seatedCenter.y, 0);
       controlsPlugin.controls.update();
+
+      // Enable OrbitControls zoom ONLY when the pointer is raycast-hitting the 3D ring model.
+      // Everywhere else on the hero, wheel events pass through to scroll the page normally.
+      const raycaster = new CoreTHREE.Raycaster();
+      const ndc = new CoreTHREE.Vector2();
+      const dom = viewer.renderer.domElement;
+      const onPointerMoveZoomGate = (e: PointerEvent) => {
+        const rect = dom.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ndc, viewer.camera);
+        const hits = raycaster.intersectObject(pivot, true);
+        controlsPlugin.controls.enableZoom = hits.length > 0;
+      };
+      const onPointerLeaveZoomGate = () => {
+        controlsPlugin.controls.enableZoom = false;
+      };
+      dom.addEventListener('pointermove', onPointerMoveZoomGate, { passive: true });
+      dom.addEventListener('pointerleave', onPointerLeaveZoomGate, { passive: true });
     }
 
     const preventDefaults = (event: Event) => {
