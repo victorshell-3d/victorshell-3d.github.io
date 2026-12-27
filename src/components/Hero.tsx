@@ -742,12 +742,14 @@ export const Hero = () => {
       viewer.camera.lookAt(0, seatedCenter.y, 0);
       controlsPlugin.controls.update();
 
-      // Enable OrbitControls zoom ONLY when the pointer is raycast-hitting the 3D ring model.
-      // Everywhere else on the hero, wheel events pass through to scroll the page normally.
+      // Enable OrbitControls zoom ONLY when:
+      // - Desktop mouse/pen is raycast-hitting the 3D ring model (so wheel scrolls the page elsewhere).
+      // - Touch devices use a 2-finger pinch (avoids mid-pinch lock/jump from single-pointer raycast).
       const raycaster = new CoreTHREE.Raycaster();
       const ndc = new CoreTHREE.Vector2();
       const dom = viewer.renderer.domElement;
       const onPointerMoveZoomGate = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
         const rect = dom.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -756,11 +758,18 @@ export const Hero = () => {
         const hits = raycaster.intersectObject(pivot, true);
         controlsPlugin.controls.enableZoom = hits.length > 0;
       };
-      const onPointerLeaveZoomGate = () => {
+      const onPointerLeaveZoomGate = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
         controlsPlugin.controls.enableZoom = false;
+      };
+      const onTouchCountZoomGate = (e: TouchEvent) => {
+        controlsPlugin.controls.enableZoom = e.touches.length >= 2;
       };
       dom.addEventListener('pointermove', onPointerMoveZoomGate, { passive: true });
       dom.addEventListener('pointerleave', onPointerLeaveZoomGate, { passive: true });
+      dom.addEventListener('touchstart', onTouchCountZoomGate, { passive: true });
+      dom.addEventListener('touchend', onTouchCountZoomGate, { passive: true });
+      dom.addEventListener('touchcancel', onTouchCountZoomGate, { passive: true });
     }
 
     const preventDefaults = (event: Event) => {
