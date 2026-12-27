@@ -728,6 +728,7 @@ export const Hero = () => {
     }
 
     const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
+    let cleanupZoomGate: (() => void) | null = null;
     if (controlsPlugin && controlsPlugin.controls) {
       controlsPlugin.controls.enableDamping = true;
       controlsPlugin.controls.dampingFactor = 0.06;
@@ -744,10 +745,22 @@ export const Hero = () => {
 
       // Enable OrbitControls zoom ONLY when:
       // - Desktop mouse/pen is raycast-hitting the 3D ring model (so wheel scrolls the page elsewhere).
-      // - Touch devices use a 2-finger pinch (avoids mid-pinch lock/jump from single-pointer raycast).
+      // - Touch devices use a 2-finger pinch (tracked in capture phase on canvasEl so enableZoom is
+      //   updated BEFORE OrbitControls._onTouchStart runs and initializes _dollyStart).
       const raycaster = new CoreTHREE.Raycaster();
       const ndc = new CoreTHREE.Vector2();
       const dom = viewer.renderer.domElement;
+      const activeTouchIds = new Set<number>();
+      const onPointerDownZoomGate = (e: PointerEvent) => {
+        if (e.pointerType !== 'touch') return;
+        activeTouchIds.add(e.pointerId);
+        controlsPlugin.controls.enableZoom = activeTouchIds.size >= 2;
+      };
+      const onPointerUpZoomGate = (e: PointerEvent) => {
+        if (e.pointerType !== 'touch') return;
+        activeTouchIds.delete(e.pointerId);
+        controlsPlugin.controls.enableZoom = activeTouchIds.size >= 2;
+      };
       const onPointerMoveZoomGate = (e: PointerEvent) => {
         if (e.pointerType === 'touch') return;
         const rect = dom.getBoundingClientRect();
@@ -762,14 +775,18 @@ export const Hero = () => {
         if (e.pointerType === 'touch') return;
         controlsPlugin.controls.enableZoom = false;
       };
-      const onTouchCountZoomGate = (e: TouchEvent) => {
-        controlsPlugin.controls.enableZoom = e.touches.length >= 2;
-      };
+      canvasEl.addEventListener('pointerdown', onPointerDownZoomGate, { capture: true, passive: true });
+      canvasEl.addEventListener('pointerup', onPointerUpZoomGate, { capture: true, passive: true });
+      canvasEl.addEventListener('pointercancel', onPointerUpZoomGate, { capture: true, passive: true });
       dom.addEventListener('pointermove', onPointerMoveZoomGate, { passive: true });
       dom.addEventListener('pointerleave', onPointerLeaveZoomGate, { passive: true });
-      dom.addEventListener('touchstart', onTouchCountZoomGate, { passive: true });
-      dom.addEventListener('touchend', onTouchCountZoomGate, { passive: true });
-      dom.addEventListener('touchcancel', onTouchCountZoomGate, { passive: true });
+      cleanupZoomGate = () => {
+        canvasEl.removeEventListener('pointerdown', onPointerDownZoomGate, { capture: true });
+        canvasEl.removeEventListener('pointerup', onPointerUpZoomGate, { capture: true });
+        canvasEl.removeEventListener('pointercancel', onPointerUpZoomGate, { capture: true });
+        dom.removeEventListener('pointermove', onPointerMoveZoomGate);
+        dom.removeEventListener('pointerleave', onPointerLeaveZoomGate);
+      };
     }
 
     const preventDefaults = (event: Event) => {
@@ -827,6 +844,7 @@ export const Hero = () => {
       canvasEl.removeEventListener('dragover', preventDefaults);
       canvasEl.removeEventListener('dragleave', preventDefaults);
       canvasEl.removeEventListener('drop', handleDrop);
+      cleanupZoomGate?.();
       viewer.scene.remove(hemiLight, keyLight, rimLight, pivot);
       cloudGeo.dispose();
       cloudMat.dispose();
