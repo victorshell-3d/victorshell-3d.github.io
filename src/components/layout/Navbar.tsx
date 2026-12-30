@@ -103,9 +103,6 @@ export const Navbar: React.FC<NavbarProps> = observer(({ hasBanner = false, onGe
             className="nav-demo-link"
           >
             <span className="nav-demo-link__text">Demos</span>
-            <span className="nav-demo-link__track" aria-hidden="true">
-              <span className="nav-demo-link__bar" />
-            </span>
           </a>
           <Link
             to="/partners"
@@ -176,9 +173,6 @@ export const Navbar: React.FC<NavbarProps> = observer(({ hasBanner = false, onGe
             className="nav-demo-link"
           >
             <span className="nav-demo-link__text">Demos</span>
-            <span className="nav-demo-link__track" aria-hidden="true">
-              <span className="nav-demo-link__bar" />
-            </span>
           </a>
           <Link to="/partners" onClick={() => setMobileMenuOpen(false)}>Partners</Link>
           <Link to="/pilot" onClick={() => setMobileMenuOpen(false)}>Pilot Program</Link>
