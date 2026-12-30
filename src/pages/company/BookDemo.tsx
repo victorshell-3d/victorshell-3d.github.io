@@ -245,13 +245,15 @@ export const BookDemo: React.FC = observer(() => {
 
                   <div className="bd-slots-grid">
                     {TIME_SLOTS.map((slot) => {
-                      const isActive = bookingStore.selectedSlot === slot;
+                      const isPast = bookingStore.isSlotPast(slot);
+                      const isActive = bookingStore.selectedSlot === slot && !isPast;
                       return (
                         <button
                           key={slot}
                           type="button"
+                          disabled={isPast}
                           onClick={() => bookingStore.selectSlot(slot)}
-                          className={`bd-slot-btn ${isActive ? 'active' : ''}`}
+                          className={`bd-slot-btn ${isActive ? 'active' : ''} ${isPast ? 'past' : ''}`}
                         >
                           {isActive && <Check size={12} />}
                           <span>{slot}</span>

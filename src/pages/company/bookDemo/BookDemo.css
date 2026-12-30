@@ -327,6 +327,14 @@
   box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
 }
 
+.bd-slot-btn:disabled,
+.bd-slot-btn.past {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+  text-decoration: line-through;
+}
+
 /* App / Product Chips */
 .bd-apps-grid {
   display: flex;

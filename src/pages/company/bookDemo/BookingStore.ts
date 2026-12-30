@@ -155,7 +155,25 @@ export class BookingStore {
     const parsed = CalendarEngine.parseDateString(dateStr);
     this.currentYear = parsed.year;
     this.currentMonth = parsed.month;
+    if (this.selectedSlot && this.isSlotPast(this.selectedSlot, dateStr)) {
+      this.selectedSlot = null;
+    }
     this.submitError = null;
+  }
+
+  public isSlotPast(slot: TimeSlotString, dateStr: string = this.selectedDate): boolean {
+    const { year, month, day } = CalendarEngine.parseDateString(dateStr);
+    const match = /^(\d{2}):(\d{2})\s+(AM|PM)$/.exec(slot);
+    let hours = match ? Number(match[1]) : 9;
+    const minutes = match ? Number(match[2]) : 0;
+    const period = match ? match[3] : 'AM';
+
+    if (period === 'PM' && hours !== 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+
+    // Interpret slot in IST (UTC+5:30) and compare with current UTC time
+    const slotUtcMs = Date.UTC(year, month, day, hours, minutes) - 5.5 * 60 * 60 * 1000;
+    return slotUtcMs <= Date.now();
   }
 
   public nextMonth(): void {
@@ -177,6 +195,7 @@ export class BookingStore {
   }
 
   public selectSlot(slot: TimeSlotString): void {
+    if (this.isSlotPast(slot)) return;
     this.selectedSlot = slot;
     this.submitError = null;
   }
@@ -232,8 +251,9 @@ export class BookingStore {
       return false;
     }
 
-    if (!this.selectedSlot) {
-      this.submitError = 'Please select a preferred time slot.';
+    if (!this.selectedSlot || this.isSlotPast(this.selectedSlot)) {
+      this.selectedSlot = null;
+      this.submitError = 'Please select an upcoming time slot.';
       return false;
     }
 
