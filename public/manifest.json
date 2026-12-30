@@ -1,0 +1,21 @@
+{
+  "name": "VictorShell Studio",
+  "short_name": "VictorShell",
+  "description": "VictorShell Studio crafts high-performance 3D web applications and customizable 3D product configurators.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "16x16 32x32 48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
