@@ -87,7 +87,6 @@ export const Footer: React.FC = () => {
           <ul className="vs-footer__list">
             <li><a href="/docs/index.html" className="vs-footer__link">API Documentation</a></li>
             <li><a href="https://github.com/victorshell-3d/trikomi-react-demo" target="_blank" rel="noopener noreferrer" className="vs-footer__link">React Monorepo Showcase</a></li>
-            <li><a href="https://github.com/victorshell-3d/trikomi-vanilla-demo" target="_blank" rel="noopener noreferrer" className="vs-footer__link">Vanilla JS Showcase Demos</a></li>
             <li><a href="https://github.com/victorshell-3d" target="_blank" rel="noopener noreferrer" className="vs-footer__link vs-footer__link--accent">GitHub Organization</a></li>
           </ul>
         </div>
