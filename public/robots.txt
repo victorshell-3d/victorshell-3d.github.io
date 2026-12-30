@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /dashboard/
 Disallow: /playground/
+Disallow: /test-jewelry
 
 Sitemap: https://victorshell.com/sitemap.xml

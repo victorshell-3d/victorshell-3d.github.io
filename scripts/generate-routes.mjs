@@ -27,6 +27,11 @@ const routes = [
     description: 'Learn about VictorShell Studio and the team building high-performance 3D commerce experiences.',
   },
   {
+    path: 'brand-kit',
+    title: 'Brand Kit | VictorShell Studio',
+    description: 'Official VictorShell Studio logos, colors, and brand guidelines for partners and press.',
+  },
+  {
     path: 'contact',
     title: 'Contact Sales | VictorShell',
     description: 'Get in touch with the VictorShell team to discuss your custom 3D configurator needs.',
@@ -48,6 +53,7 @@ const routes = [
   },
   {
     path: 'privacy',
+    canonicalPath: 'privacy-policy',
     title: 'Privacy Policy | VictorShell Studio',
     description: 'Read how VictorShell Studio collects, uses, and protects your data.',
   },
@@ -55,6 +61,11 @@ const routes = [
     path: 'terms',
     title: 'Terms & Conditions | VictorShell Studio',
     description: 'Review the terms and conditions governing the use of VictorShell Studio services and website.',
+  },
+  {
+    path: 'refund-policy',
+    title: 'Refund Policy | VictorShell Studio',
+    description: 'Read the VictorShell Studio refund and cancellation policy for subscriptions and pilot plans.',
   },
   {
     path: 'why-victorshell',
@@ -78,11 +89,11 @@ function escapeAttr(str) {
 }
 
 function applyMeta(html, route) {
-  const url = `${SITE_URL}/${route.path}`;
+  const url = `${SITE_URL}/${route.canonicalPath ?? route.path}`;
   const title = escapeAttr(route.title);
   const desc = escapeAttr(route.description);
 
-  return html
+  let updated = html
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${desc}" />`)
     .replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${url}" />`)
@@ -91,6 +102,14 @@ function applyMeta(html, route) {
     .replace(/<meta\s+property="twitter:url"[^>]*>/i, `<meta property="twitter:url" content="${url}" />`)
     .replace(/<meta\s+property="twitter:title"[^>]*>/i, `<meta property="twitter:title" content="${title}" />`)
     .replace(/<meta\s+property="twitter:description"[^>]*>/i, `<meta property="twitter:description" content="${desc}" />`);
+
+  if (/<link\s+rel="canonical"[^>]*>/i.test(updated)) {
+    updated = updated.replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`);
+  } else {
+    updated = updated.replace('</head>', `  <link rel="canonical" href="${url}" />\n</head>`);
+  }
+
+  return updated;
 }
 
 for (const route of routes) {

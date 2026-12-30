@@ -75,6 +75,7 @@ const App = observer(() => {
             <Route path="/book-demo" element={<BookDemo />} />
 
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
             <Route path="/terms" element={<TermsAndConditions />} />
             <Route path="/refund-policy" element={<RefundPolicy />} />
 
