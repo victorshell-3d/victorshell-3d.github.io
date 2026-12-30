@@ -37,7 +37,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck & build
-        run: npx tsc --noEmit && npx vite build
+        run: npx tsc --noEmit && npx vite build && node scripts/generate-routes.mjs
 
       - name: Prepare GitHub Pages output
         run: |
