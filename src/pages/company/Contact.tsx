@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
@@ -12,6 +13,7 @@ export const Contact = () => {
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consent) return;
     if (!BACKEND_ENABLED) {
       setStatus('submitting');
       const ok = await submitToGoogleSheet({
@@ -113,9 +115,18 @@ export const Contact = () => {
                   onChange={e => setFormData({...formData, message: e.target.value})}
                 />
                 <Checkbox
-                  label="I agree to the Privacy Policy and consent to GDPR data processing."
                   checked={consent}
                   onChange={setConsent}
+                  required
+                  label={
+                    <>
+                      I agree to the{' '}
+                      <Link to="/privacy-policy" style={{ color: 'var(--accent-1)', textDecoration: 'none', fontWeight: 600 }}>
+                        Privacy Policy
+                      </Link>{' '}
+                      and consent to GDPR data processing.
+                    </>
+                  }
                 />
                 {status === 'error' && (
                   <Alert variant="warning">Message failed to send. Please try again or email us directly.</Alert>
