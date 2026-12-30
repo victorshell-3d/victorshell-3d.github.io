@@ -955,7 +955,15 @@ export const Hero = () => {
         </div>
 
         {/* Material Color Controls — vertically docked to the right side of the hero product preview */}
-        <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
+        <div
+          className={`configurator-controls ${showControls ? '' : 'collapsed'}`}
+          style={{
+            opacity: isInitializing ? 0 : 1,
+            pointerEvents: isInitializing ? 'none' : 'auto',
+            transition: 'opacity 0.45s ease',
+          }}
+          aria-hidden={isInitializing}
+        >
         {/* Collapse/Expand Toggle Tab on Left Edge */}
         <button
           type="button"
