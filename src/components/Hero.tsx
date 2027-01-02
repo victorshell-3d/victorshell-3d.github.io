@@ -334,7 +334,7 @@ export const Hero = () => {
       if (cloudRef.current) cloudRef.current.visible = false;
       setIsInitializing(false);
     };
-    warmupState.fallbackTimer = window.setTimeout(finishWarmup, 3500);
+    warmupState.fallbackTimer = window.setTimeout(finishWarmup, 400);
     setIsInitializing(true);
     const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
 
@@ -357,13 +357,10 @@ export const Hero = () => {
           ringHolderRef.current.scale.setScalar(1);
         }
         if (cloudRef.current) cloudRef.current.visible = true;
-        if (warmupState.diamondsReady && warmupState.compileDone) {
-          // Wait until the frame AFTER WARMUP_FRAMES so the final warm-up frame actually renders
-          if (warmupState.framesRendered >= WARMUP_FRAMES) {
-            finishWarmup();
-          } else {
-            warmupState.framesRendered += 1;
-          }
+        if (warmupState.framesRendered >= WARMUP_FRAMES) {
+          finishWarmup();
+        } else {
+          warmupState.framesRendered += 1;
         }
         return;
       }
@@ -389,6 +386,11 @@ export const Hero = () => {
         const rotT = Math.min(1.0, (dissolveState.value - 0.9) / 0.1);
         const rotEase = rotT * rotT * (3.0 - 2.0 * rotT);
         pivotRef.current.rotation.y += 0.0025 * rotEase;
+      }
+
+      // Apply heavy DiamondTSLMaterial after formation animation finishes
+      if (dissolveState.value >= 1.0 && !warmupState.diamondsReady && viewer.secureSdk) {
+        applyJewelryDiamonds(viewer.secureSdk);
       }
 
       // Update pivot inverse world matrix after rotating so face reveal stays locked to ring geometry
@@ -491,8 +493,10 @@ export const Hero = () => {
       diamond: baseDiamondMat,
       coloredGem: baseColoredMat,
     });
+    const ringGeoStart = performance.now();
     buildRing026(builder);
     const builtRing = builder.build();
+    console.log(`[Hero] Ring026 geometry generation: ${(performance.now() - ringGeoStart).toFixed(1)}ms`);
     const ringRoot = builtRing.root;
     ringRoot.updateMatrixWorld(true);
 
@@ -723,9 +727,7 @@ export const Hero = () => {
       }
     }
 
-    if (viewer.secureSdk?.isInitialised) {
-      applyJewelryDiamonds(viewer.secureSdk);
-    }
+    // Deferred: applyJewelryDiamonds runs inside onBeforeRender once dissolveState.value >= 1.0
 
     const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
     let cleanupZoomGate: (() => void) | null = null;
@@ -882,7 +884,7 @@ export const Hero = () => {
             zIndex: 1,
             outline: 'none',
             cursor: 'grab',
-            pointerEvents: isInitializing ? 'none' : 'auto',
+            pointerEvents: 'auto',
             touchAction: 'none',
             opacity: isInitializing ? 0 : 1,
             transition: 'opacity 0.55s ease',
@@ -959,7 +961,7 @@ export const Hero = () => {
           className={`configurator-controls ${showControls ? '' : 'collapsed'}`}
           style={{
             opacity: isInitializing ? 0 : 1,
-            pointerEvents: isInitializing ? 'none' : 'auto',
+            pointerEvents: 'auto',
             transition: 'opacity 0.45s ease',
           }}
           aria-hidden={isInitializing}
