@@ -95,13 +95,9 @@ export const Hero = () => {
   const goldMatRef = useRef<InstanceType<typeof CoreTHREE.MeshStandardNodeMaterial> | null>(null);
   const coloredDiamondMatsRef = useRef<DiamondTSLMaterial[]>([]);
   const pivotRef = useRef<THREE.Group | null>(null);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(false);
 
-  const flashRender = useCallback(() => {
-    const viewer = viewerRef.current;
-    if (!viewer) return;
-    viewer.needsRender = true;
-  }, []);
+
   const [ringMetalColor, setRingMetalColor] = useState('#ffba59');
   const [diamondColor, setDiamondColor] = useState('#ffffff');
   const [showControls, setShowControls] = useState(true);
@@ -123,7 +119,6 @@ export const Hero = () => {
         m.color.value.set(colorHex);
         m.needsUpdate = true;
       });
-      flashRender();
       return;
     }
     const viewer = viewerRef.current;
@@ -165,14 +160,12 @@ export const Hero = () => {
       }
     });
 
-    flashRender();
-  }, [setThreeColor, flashRender]);
+  }, [setThreeColor]);
 
   const updateMetalColor = useCallback((colorHex: string) => {
     if (goldMatRef.current) {
       goldMatRef.current.color.set(colorHex);
       goldMatRef.current.needsUpdate = true;
-      flashRender();
       return;
     }
     const viewer = viewerRef.current;
@@ -196,8 +189,7 @@ export const Hero = () => {
       }
     });
 
-    flashRender();
-  }, [setThreeColor, flashRender]);
+  }, [setThreeColor]);
 
   const handleMetalColorChange = (color: string) => {
     setRingMetalColor(color);
@@ -222,9 +214,11 @@ export const Hero = () => {
       assetBaseUrl: '/assets/',
       enableOnDemandRendering: false,
       onAuthorized: () => {
-        viewer.addPlugin(new DiamondPlugin());
-        applyJewelryDiamonds(viewer.secureSdk);
-        flashRender();
+        window.setTimeout(() => {
+          if (!warmupState.disposed && !diamondPluginAdded && viewer.secureSdk) {
+            applyJewelryDiamonds(viewer.secureSdk);
+          }
+        }, 0);
       }
     });
 
@@ -312,7 +306,6 @@ export const Hero = () => {
       fallbackTimer: 0 as number,
       compileTimer: 0 as number,
     };
-    const WARMUP_FRAMES = 1;
     const finishWarmup = () => {
       if (warmupState.done || warmupState.disposed) return;
       warmupState.done = true;
@@ -334,8 +327,8 @@ export const Hero = () => {
       if (cloudRef.current) cloudRef.current.visible = false;
       setIsInitializing(false);
     };
-    warmupState.fallbackTimer = window.setTimeout(finishWarmup, 400);
-    setIsInitializing(true);
+    // Ring is shown instantly; animation starts only once background shader compile completes
+    setIsInitializing(false);
     const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
 
     viewer.scene.onBeforeRender = () => {
@@ -348,19 +341,16 @@ export const Hero = () => {
         uPivotWorldInv.value.copy(pivotRef.current.matrixWorld).invert();
       }
 
-      // Hold both solid ring and point cloud visible behind the overlay until shaders compile
+      // Show 3D ring immediately; only advance formation animation once background shaders are ready
       if (!warmupState.done) {
-        // Use uFormProgress = 1.0 during warm-up so full solid faces render through the pipeline
         uFormProgress.value = 1.0;
         if (ringHolderRef.current) {
           ringHolderRef.current.visible = true;
           ringHolderRef.current.scale.setScalar(1);
         }
-        if (cloudRef.current) cloudRef.current.visible = true;
-        if (warmupState.framesRendered >= WARMUP_FRAMES) {
+        if (cloudRef.current) cloudRef.current.visible = false;
+        if (warmupState.diamondsReady && warmupState.compileDone) {
           finishWarmup();
-        } else {
-          warmupState.framesRendered += 1;
         }
         return;
       }
@@ -386,11 +376,6 @@ export const Hero = () => {
         const rotT = Math.min(1.0, (dissolveState.value - 0.9) / 0.1);
         const rotEase = rotT * rotT * (3.0 - 2.0 * rotT);
         pivotRef.current.rotation.y += 0.0025 * rotEase;
-      }
-
-      // Apply heavy DiamondTSLMaterial after formation animation finishes
-      if (dissolveState.value >= 1.0 && !warmupState.diamondsReady && viewer.secureSdk) {
-        applyJewelryDiamonds(viewer.secureSdk);
       }
 
       // Update pivot inverse world matrix after rotating so face reveal stays locked to ring geometry
@@ -638,16 +623,21 @@ export const Hero = () => {
     ringCloud.frustumCulled = false;
     cloudRef.current = ringCloud;
     pivot.add(ringCloud);
-    // Keep both solid ring and cloud visible initially so WebGPU compiles all shaders during warm-up
+    // Keep ring visible and cloud hidden initially to avoid a flash before shader compile finishes
     ringHolder.visible = true;
-    ringCloud.visible = true;
+    ringCloud.visible = false;
 
     viewer.scene.add(pivot);
     viewerStore.setActiveModelName('Tanzanite Ring V2');
 
     const createdDiamondMats: DiamondTSLMaterial[] = [];
+    let diamondPluginAdded = false;
     coloredDiamondMatsRef.current = [];
     function applyJewelryDiamonds(secureSdk: SecureWasmSdk) {
+      if (!diamondPluginAdded) {
+        diamondPluginAdded = true;
+        viewer.addPlugin(new DiamondPlugin());
+      }
       createdDiamondMats.forEach((m) => m.dispose());
       createdDiamondMats.length = 0;
       coloredDiamondMatsRef.current = [];
@@ -705,7 +695,7 @@ export const Hero = () => {
         ringHolderRef.current.scale.setScalar(1);
       }
       if (cloudRef.current) {
-        cloudRef.current.visible = true;
+        cloudRef.current.visible = false;
       }
       const renderer = viewer.renderer;
       if (renderer && typeof renderer.compileAsync === 'function') {
@@ -727,7 +717,14 @@ export const Hero = () => {
       }
     }
 
-    // Deferred: applyJewelryDiamonds runs inside onBeforeRender once dissolveState.value >= 1.0
+    // Schedule background diamond shader compilation asynchronously so 3D renders instantly
+    if (viewer.secureSdk?.isInitialised) {
+      window.setTimeout(() => {
+        if (!warmupState.disposed) {
+          // applyJewelryDiamonds(viewer.secureSdk);
+        }
+      }, 0);
+    }
 
     const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
     let cleanupZoomGate: (() => void) | null = null;
